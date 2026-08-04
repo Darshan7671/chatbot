@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Futuristic AI ChatBot powered by Google Gemini API and Flask with Dark Glassmorphism UI.">
+    <title>AI ChatBot - Powered by Google Gemini</title>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Highlight.js CSS for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" id="hljs-style">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background Animated Gradient & Floating Particle Canvas -->
+    <div class="bg-gradient-glow"></div>
+    <div class="bg-glass-overlay"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Main Layout Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h2>Gemini AI</h2>
+                        <span>Pro Assistant</span>
+                    </div>
+                </div>
+                <button class="icon-btn close-sidebar-btn" id="closeSidebarBtn" title="Close Sidebar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <button class="btn btn-primary new-chat-btn" id="newChatBtn">
+                <i class="fa-solid fa-plus"></i>
+                <span>New Conversation</span>
+            </button>
+
+            <!-- Search Bar inside Sidebar -->
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Search in chat..." autocomplete="off">
+                <button class="clear-search-btn" id="clearSearchBtn" title="Clear search" style="display: none;">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Chat History Sessions -->
+            <div class="sidebar-section">
+                <div class="section-title">Recent Chats</div>
+                <div class="chat-history-list" id="chatHistoryList">
+                    <div class="history-item active">
+                        <i class="fa-regular fa-message"></i>
+                        <span class="history-title">Current Session</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer Actions -->
+            <div class="sidebar-footer">
+                <button class="sidebar-action-btn" id="themeToggleSidebar">
+                    <i class="fa-solid fa-moon theme-icon"></i>
+                    <span class="theme-text">Dark Mode</span>
+                </button>
+                <button class="sidebar-action-btn" id="exportChatBtn">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Export Chat (.txt)</span>
+                </button>
+                <button class="sidebar-action-btn danger" id="clearChatBtn">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Clear Conversation</span>
+                </button>
+                <button class="sidebar-action-btn" id="shortcutsBtn">
+                    <i class="fa-solid fa-keyboard"></i>
+                    <span>Keyboard Shortcuts</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Mobile Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <button class="icon-btn sidebar-toggle-btn" id="sidebarToggleBtn" title="Toggle Sidebar">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <div class="navbar-brand-mobile">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="chat-title-group">
+                        <h1 class="chat-title">AI ChatBot</h1>
+                        <div class="status-indicator">
+                            <span class="status-dot green-pulse"></span>
+                            <span class="status-text">Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="navbar-right">
+                    <div class="model-badge">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Gemini 2.5 Flash</span>
+                    </div>
+
+                    <button class="icon-btn" id="themeToggleNavbar" title="Toggle Theme">
+                        <i class="fa-solid fa-sun theme-icon"></i>
+                    </button>
+
+                    <button class="icon-btn danger" id="clearChatNavbar" title="Clear Chat">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Chat Scrollable Container -->
+            <section class="chat-container" id="chatContainer">
+                
+                <!-- Welcome Banner (Shown initially) -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-avatar">
+                        <div class="avatar-glow"></div>
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <h2 class="welcome-heading">Hello 👋<br><span class="gradient-text">I'm your AI Assistant</span></h2>
+                    <p class="welcome-subtext">How can I help you today? Ask me anything from coding, creative writing, to complex problem solving.</p>
+                    
+                    <div class="suggestion-grid">
+                        <button class="suggestion-card" data-prompt="Explain Quantum Computing in simple terms.">
+                            <div class="suggestion-icon"><i class="fa-solid fa-atom"></i></div>
+                            <div class="suggestion-text">
+                                <strong>Explain Quantum Computing</strong>
+                                <span>In simple terms</span>
+                            </div>
+                        </button>
+                        <button class="suggestion-card" data-prompt="Write a Python Flask endpoint with JWT authentication.">
+                            <div class="suggestion-icon"><i class="fa-solid fa-code"></i></div>
+                            <div class="suggestion-text">
+                                <strong>Write Flask Code</strong>
+                                <span>JWT Auth endpoint example</span>
+                            </div>
+                        </button>
+                        <button class="suggestion-card" data-prompt="Draft a professional email asking for project feedback.">
+                            <div class="suggestion-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                            <div class="suggestion-text">
+                                <strong>Draft Email</strong>
+                                <span>Professional feedback request</span>
+                            </div>
+                        </button>
+                        <button class="suggestion-card" data-prompt="Give me 5 creative ideas for a web app portfolio.">
+                            <div class="suggestion-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                            <div class="suggestion-text">
+                                <strong>Creative App Ideas</strong>
+                                <span>For portfolio project</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Feed Messages List -->
+                <div class="chat-feed" id="chatFeed"></div>
+
+                <!-- Typing / Loading Skeleton Animation (Hidden by default) -->
+                <div class="typing-indicator-wrapper" id="typingIndicator" style="display: none;">
+                    <div class="message-bubble bot-bubble glass-card typing-card">
+                        <div class="msg-avatar bot-avatar">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="typing-content">
+                            <span class="typing-label">AI is typing</span>
+                            <div class="typing-dots">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scroll To Bottom Floating Action Button -->
+                <button class="scroll-bottom-btn" id="scrollBottomBtn" title="Scroll to bottom" style="display: none;">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </button>
+            </section>
+
+            <!-- Bottom Input Bar Area -->
+            <footer class="input-area">
+                <div class="input-glass-card">
+                    <!-- Emoji Picker Popover -->
+                    <div class="emoji-picker" id="emojiPicker" style="display: none;">
+                        <span class="emoji-item">👍</span>
+                        <span class="emoji-item">❤️</span>
+                        <span class="emoji-item">🔥</span>
+                        <span class="emoji-item">✨</span>
+                        <span class="emoji-item">💡</span>
+                        <span class="emoji-item">🚀</span>
+                        <span class="emoji-item">🤖</span>
+                        <span class="emoji-item">🎉</span>
+                        <span class="emoji-item">💻</span>
+                        <span class="emoji-item">😊</span>
+                    </div>
+
+                    <div class="input-controls-left">
+                        <button class="icon-btn-subtle" id="emojiBtn" title="Add Emoji">
+                            <i class="fa-regular fa-face-smile"></i>
+                        </button>
+                    </div>
+
+                    <!-- Auto-resizing Textarea -->
+                    <textarea 
+                        id="userMessageInput" 
+                        placeholder="Ask me anything..." 
+                        rows="1" 
+                        maxlength="500"
+                        autocomplete="off"></textarea>
+
+                    <div class="input-controls-right">
+                        <!-- Live Character Counter -->
+                        <div class="char-counter" id="charCounter">0 / 500</div>
+
+                        <!-- Send Button -->
+                        <button class="send-btn" id="sendBtn" title="Send Message (Enter)">
+                            <i class="fa-solid fa-paper-plane send-icon"></i>
+                            <div class="spinner" id="sendSpinner" style="display: none;"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-footer-hint">
+                    <span>Press <strong>Enter</strong> to send &bull; <strong>Shift + Enter</strong> for new line</span>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Clear Chat Confirmation Modal -->
+    <div class="modal-backdrop" id="clearModal" style="display: none;">
+        <div class="modal-card glass-card">
+            <div class="modal-icon warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="modal-title">Clear Conversation?</h3>
+            <p class="modal-body">Are you sure you want to clear all messages in this session? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelClearBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmClearBtn">Clear Chat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-backdrop" id="shortcutsModal" style="display: none;">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-keyboard"></i> Keyboard Shortcuts</h3>
+                <button class="icon-btn" id="closeShortcutsModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="shortcuts-list">
+                <div class="shortcut-item">
+                    <span class="shortcut-desc">Send Message</span>
+                    <kbd>Enter</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-desc">New Line in Input</span>
+                    <kbd>Shift + Enter</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-desc">Focus Input</span>
+                    <kbd>/</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-desc">Search Messages</span>
+                    <kbd>Ctrl + K</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-desc">Clear Conversation</span>
+                    <kbd>Ctrl + Shift + L</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-desc">Close Modal</span>
+                    <kbd>Esc</kbd>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marked JS Parser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+    <!-- Highlight.js Syntax Highlighter -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
